@@ -47,7 +47,7 @@ HIGH_LOOKBACK = 252         # one trading year, for distance-from-high
 RELEVANCE_GRADES = {1: 4, 2: 3, 3: 2, 4: 1, 5: 1}   # ranks 6-10 get grade 0
 NDCG_K = 3
 
-# ── Colour palette ───────────────────────────────────────────────────────────
+# ── Color palette ───────────────────────────────────────────────────────────
 PALETTE_PRIMARY = "#4C72B0"
 PALETTE_ACCENT = "#DD8452"
 PALETTE_LIST = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3",

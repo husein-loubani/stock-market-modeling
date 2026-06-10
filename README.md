@@ -10,9 +10,9 @@ Three predictive views on the same ten large-cap stocks: a next-day price foreca
 
 A portfolio analytics team wants three answers about ten liquid large caps (AAPL, MSFT, AMZN, GOOGL, META, NVDA, TSLA, NFLX, JPM, V):
 
-1. **Forecasting** — what will each stock's price be tomorrow? One generic model serves all ten stocks and is evaluated on each independently.
-2. **Survival analysis** — starting from any day, how long until a stock next delivers a 5%+ daily gain? One pooled model, evaluated per stock, with censoring handled properly.
-3. **Ranking** — each day, which of the ten stocks is most likely to gain the most tomorrow? Pointwise and pairwise (LambdaRank) learning-to-rank, scored with NDCG and a return backtest.
+1. **Forecasting**: what will each stock's price be tomorrow? One generic model serves all ten stocks and is evaluated on each independently.
+2. **Survival analysis**: starting from any day, how long until a stock next delivers a 5%+ daily gain? One pooled model, evaluated per stock, with censoring handled properly.
+3. **Ranking**: each day, which of the ten stocks is most likely to gain the most tomorrow? Pointwise and pairwise (LambdaRank) learning-to-rank, scored with NDCG and a return backtest.
 
 Headline results: nothing beats the naive random walk on next-day price levels (the efficient-market result, ~1.5% mean daily MAPE); the pooled survival models order time-to-gain at a concordance of ~0.70; LambdaRank ranks the day's winners above both a random baseline and a pointwise regressor (NDCG@3 0.42 vs 0.34 random).
 
