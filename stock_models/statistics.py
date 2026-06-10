@@ -13,7 +13,6 @@ from scipy import stats
 
 from stock_models.config import ALPHA, CONFIDENCE_LEVEL
 
-
 # ── Two-sample t-test (Welch) ────────────────────────────────────────────────
 
 def two_sample_ttest(

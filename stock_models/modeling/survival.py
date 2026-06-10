@@ -16,7 +16,6 @@ import pandas as pd
 from stock_models.config import GBSA_PARAMS, RSF_PARAMS, TICKERS
 from stock_models.features import episodes_to_sksurv
 
-
 # ── Non-parametric exploration ───────────────────────────────────────────────
 
 def km_curves(episodes: pd.DataFrame) -> dict:

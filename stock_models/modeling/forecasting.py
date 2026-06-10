@@ -24,7 +24,6 @@ from stock_models.config import (
 )
 from stock_models.features import FORECAST_FEATURES
 
-
 # ── Metrics ──────────────────────────────────────────────────────────────────
 
 def price_metrics(y_true: pd.Series, y_pred: pd.Series) -> dict:

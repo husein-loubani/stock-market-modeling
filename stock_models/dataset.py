@@ -16,7 +16,6 @@ import pandas as pd
 
 from stock_models.config import SPLIT_DATE, START_DATE, TICKERS
 
-
 # ── Download and cache ───────────────────────────────────────────────────────
 
 def download_data(raw_dir: str | Path, force: bool = False) -> None:

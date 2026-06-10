@@ -29,7 +29,6 @@ from stock_models.config import (
     TICKERS,
 )
 
-
 # ── Global style ──────────────────────────────────────────────────────────────
 
 def apply_global_style() -> None:
