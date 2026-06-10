@@ -31,16 +31,42 @@ def km_curves(episodes: pd.DataFrame) -> dict:
     return curves
 
 
+def independent_episodes(episodes: pd.DataFrame) -> pd.DataFrame:
+    """
+    Greedily select non-overlapping episodes per ticker: each kept episode
+    starts only after the previous kept one has ended (event or censoring).
+
+    The full episode set overlaps by construction (a new start every 5 trading
+    days), which is fine for fitting and ranking models but pseudo-replicates
+    events for any test that assumes independent subjects. The log-rank test is
+    therefore run on this independent subset only.
+    """
+    kept = []
+    for _, g in episodes.groupby("ticker"):
+        g = g.sort_values("start_idx")
+        last_end = -1
+        for _, row in g.iterrows():
+            if row["start_idx"] > last_end:
+                kept.append(row)
+                last_end = row["start_idx"] + row["duration"]
+    return pd.DataFrame(kept).reset_index(drop=True)
+
+
 def logrank_pair(episodes: pd.DataFrame, ticker_a: str, ticker_b: str):
-    """Log-rank test: do two stocks share the same time-to-gain distribution?"""
+    """
+    Log-rank test on INDEPENDENT (non-overlapping) episodes: do two stocks
+    share the same time-to-gain distribution? Returns (result, n_a, n_b).
+    """
     from lifelines.statistics import logrank_test
 
-    a = episodes[episodes["ticker"] == ticker_a]
-    b = episodes[episodes["ticker"] == ticker_b]
-    return logrank_test(
+    ind = independent_episodes(episodes)
+    a = ind[ind["ticker"] == ticker_a]
+    b = ind[ind["ticker"] == ticker_b]
+    result = logrank_test(
         a["duration"], b["duration"],
         event_observed_A=a["event"], event_observed_B=b["event"],
     )
+    return result, len(a), len(b)
 
 
 def censoring_summary(episodes: pd.DataFrame) -> pd.DataFrame:

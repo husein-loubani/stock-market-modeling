@@ -20,12 +20,6 @@ CONFIDENCE_LEVEL = 0.95
 # cross-sector contrast (JPM, V are financials, so the basket is not all tech).
 TICKERS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "TSLA", "NFLX", "JPM", "V"]
 
-SECTOR = {
-    "AAPL": "Tech", "MSFT": "Tech", "AMZN": "Tech", "GOOGL": "Tech",
-    "META": "Tech", "NVDA": "Tech", "TSLA": "Auto/Tech", "NFLX": "Media/Tech",
-    "JPM": "Financials", "V": "Financials",
-}
-
 # ── Dates ────────────────────────────────────────────────────────────────────
 START_DATE = "2010-01-01"
 SPLIT_DATE = "2023-01-01"   # train < split, test >= split (chronological)
@@ -54,7 +48,6 @@ PALETTE_LIST = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3",
                 "#CCB974", "#64B5CD", "#8C8C8C", "#937860", "#DA8BC3"]
 TICKER_COLORS = dict(zip(TICKERS, PALETTE_LIST))
 CMAP_DIV = "RdBu_r"
-CMAP_SEQ = "Blues"
 
 # ── Model hyperparameters ────────────────────────────────────────────────────
 LGBM_FORECAST_PARAMS = {

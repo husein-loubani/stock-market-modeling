@@ -22,11 +22,14 @@ from stock_models.config import (
     RETURN_LAGS,
     ROLLING_WINDOWS,
     SPLIT_DATE,
+    TICKERS,
     VOL_WINDOW,
 )
 
+# ret_lag_0 is the current day's own return (known at the close, when the
+# prediction for tomorrow is made); ret_lag_k is the return k days earlier.
 FORECAST_FEATURES = (
-    [f"ret_lag_{k}" for k in RETURN_LAGS]
+    [f"ret_lag_{k - 1}" for k in RETURN_LAGS]
     + [f"ret_mean_{w}" for w in ROLLING_WINDOWS]
     + [f"ret_std_{w}" for w in ROLLING_WINDOWS]
     + ["volume_change", "dist_52w_high", "day_of_week", "ticker"]
@@ -50,7 +53,7 @@ def add_model_features(panel: pd.DataFrame) -> pd.DataFrame:
     g = df.groupby("ticker", group_keys=False)
 
     for k in RETURN_LAGS:
-        df[f"ret_lag_{k}"] = g["log_return"].shift(k - 1)
+        df[f"ret_lag_{k - 1}"] = g["log_return"].shift(k - 1)
     for w in ROLLING_WINDOWS:
         df[f"ret_mean_{w}"] = g["log_return"].transform(lambda s: s.rolling(w).mean())
         df[f"ret_std_{w}"] = g["log_return"].transform(lambda s: s.rolling(w).std())
@@ -63,6 +66,7 @@ def add_model_features(panel: pd.DataFrame) -> pd.DataFrame:
 
     df["target_return"] = g["log_return"].shift(-1)
     df["target_price"] = g["close"].shift(-1)
+    df["target_date"] = g["date"].shift(-1)
     return df
 
 
@@ -73,11 +77,16 @@ def make_forecast_frames(
     Drop warm-up rows with incomplete features and rows without a next-day
     target, then split chronologically. Returns (train, test) frames that
     contain FORECAST_FEATURES plus targets and identifiers.
+
+    The training filter uses the TARGET's date, not the feature date: a row on
+    the last trading day before the split has its label on the first test day,
+    and including it would leak one test-period label into training.
     """
-    cols = FORECAST_FEATURES + ["date", "close", "target_return", "target_price"]
+    cols = FORECAST_FEATURES + ["date", "close", "target_return", "target_price",
+                                "target_date"]
     df = featured.dropna(subset=[c for c in cols if c != "ticker"])[cols].copy()
     split = pd.Timestamp(SPLIT_DATE)
-    train = df[df["date"] < split].reset_index(drop=True)
+    train = df[df["target_date"] < split].reset_index(drop=True)
     test = df[df["date"] >= split].reset_index(drop=True)
     return train, test
 
@@ -147,6 +156,7 @@ def build_survival_episodes(panel: pd.DataFrame) -> pd.DataFrame:
             rows.append({
                 "ticker": ticker,
                 "start_date": g.loc[start, "date"],
+                "start_idx": start,
                 "duration": duration,
                 "event": event,
                 "vol_21": vol.iloc[start],
@@ -169,9 +179,11 @@ def episodes_to_sksurv(episodes: pd.DataFrame):
     """
     from sksurv.util import Surv
 
-    X = pd.get_dummies(
-        episodes[SURVIVAL_COVARIATES + ["ticker"]], columns=["ticker"], drop_first=True
-    ).astype(float)
+    frame = episodes[SURVIVAL_COVARIATES + ["ticker"]].copy()
+    # Fixed category list so train and test produce identical dummy columns
+    # even if a ticker were missing from one of the sets.
+    frame["ticker"] = pd.Categorical(frame["ticker"], categories=TICKERS)
+    X = pd.get_dummies(frame, columns=["ticker"], drop_first=True).astype(float)
     y = Surv.from_arrays(
         event=episodes["event"].astype(bool), time=episodes["duration"].astype(float)
     )

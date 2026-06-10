@@ -86,12 +86,13 @@ def plot_return_distributions(panel: pd.DataFrame) -> Figure:
 
     fig, axes = plt.subplots(2, 5, figsize=(16, 6), sharex=True)
     for ax, ticker in zip(axes.flatten(), TICKERS):
-        r = panel.loc[panel["ticker"] == ticker, "return"].dropna()
-        r = r[r.abs() < 0.15]  # trim the extreme tail for readable bins
+        r_full = panel.loc[panel["ticker"] == ticker, "return"].dropna()
+        kurt = sp_stats.kurtosis(r_full)  # on the FULL series; trimming would hide the tails
+        r = r_full[r_full.abs() < 0.15]  # trim only the displayed bins for readability
         ax.hist(r, bins=80, density=True, color=TICKER_COLORS[ticker], alpha=0.65)
         x = np.linspace(r.min(), r.max(), 200)
         ax.plot(x, sp_stats.norm.pdf(x, r.mean(), r.std()), "k--", lw=1)
-        ax.set_title(f"{ticker}  (kurt={sp_stats.kurtosis(r):.1f})", fontsize=10)
+        ax.set_title(f"{ticker}  (kurt={kurt:.1f})", fontsize=10)
         ax.set_xlabel("Daily return")
     axes[0, 0].set_ylabel("Density")
     axes[1, 0].set_ylabel("Density")

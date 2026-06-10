@@ -129,15 +129,21 @@ def backtest(test: pd.DataFrame, score_col: str) -> pd.DataFrame:
 
 
 def backtest_summary(daily: pd.DataFrame) -> pd.DataFrame:
-    """Annualized return/volatility and total growth per strategy."""
+    """
+    Annualized return/volatility and total growth per strategy. The annualized
+    return is geometric (compounded from realized growth), which accounts for
+    volatility drag; an arithmetic-mean annualization would flatter the more
+    volatile strategies.
+    """
     rows = []
     for col in daily.columns:
         r = daily[col]
+        growth = float((1 + r).prod())
         rows.append({
             "strategy": col,
             "mean_daily_%": round(r.mean() * 100, 4),
-            "ann_return_%": round(((1 + r.mean()) ** 252 - 1) * 100, 2),
+            "ann_return_%": round((growth ** (252 / len(r)) - 1) * 100, 2),
             "ann_vol_%": round(r.std() * np.sqrt(252) * 100, 2),
-            "total_growth_x": round(float((1 + r).prod()), 3),
+            "total_growth_x": round(growth, 3),
         })
     return pd.DataFrame(rows).set_index("strategy")

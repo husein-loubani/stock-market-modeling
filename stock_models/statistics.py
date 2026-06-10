@@ -23,11 +23,17 @@ def two_sample_ttest(
     h1: str,
     alpha: float = ALPHA,
 ) -> dict:
-    """Independent two-sample Welch's t-test with Levene's variance pre-test."""
-    levene_stat, levene_p = stats.levene(group0, group1)
-    equal_var = levene_p > alpha
+    """
+    Independent two-sample Welch's t-test.
 
-    t_stat, p_value = stats.ttest_ind(group0, group1, equal_var=equal_var)
+    The Welch form (unequal variances) is always used, so the p-value and the
+    confidence interval below share one specification. Levene's test is
+    reported alongside as a diagnostic of the variance assumption, but it does
+    not switch the test.
+    """
+    levene_stat, levene_p = stats.levene(group0, group1)
+
+    t_stat, p_value = stats.ttest_ind(group0, group1, equal_var=False)
 
     n0, n1 = len(group0), len(group1)
     mean_diff = group0.mean() - group1.mean()
@@ -51,7 +57,6 @@ def two_sample_ttest(
         "mean_group1": round(group1.mean(), 6),
         "mean_diff": round(mean_diff, 6),
         "levene_p": round(levene_p, 4),
-        "equal_var": equal_var,
         "t_statistic": round(t_stat, 4),
         "p_value": round(p_value, 6),
         "ci_low": round(mean_diff - t_crit * se_diff, 6),
@@ -148,17 +153,17 @@ def two_proportion_ztest(
 
 # ── Stationarity (ADF) ───────────────────────────────────────────────────────
 
-def adf_table(panel: pd.DataFrame, column: str = "close") -> pd.DataFrame:
+def adf_table(panel: pd.DataFrame) -> pd.DataFrame:
     """
-    Run the Augmented Dickey-Fuller test per ticker on the given column and on
-    its first difference (for prices: the return series). H0 of the ADF test
-    is "the series has a unit root" (non-stationary); p < 0.05 rejects it.
+    Run the Augmented Dickey-Fuller test per ticker on the close price and on
+    the daily log return. H0 of the ADF test is "the series has a unit root"
+    (non-stationary); p < 0.05 rejects it.
     """
     from statsmodels.tsa.stattools import adfuller
 
     rows = []
     for ticker, g in panel.groupby("ticker"):
-        series = g.sort_values("date")[column].dropna()
+        series = g.sort_values("date")["close"].dropna()
         stat_lvl, p_lvl, *_ = adfuller(series)
         stat_ret, p_ret, *_ = adfuller(g.sort_values("date")["log_return"].dropna())
         rows.append({
@@ -192,7 +197,7 @@ def print_test_result(result: dict) -> None:
         print(f"  t-statistic    : {result['t_statistic']:.4f}")
     elif "t_statistic" in result:
         print(f"  Levene p-value : {result['levene_p']}  "
-              f"(equal variance assumed: {result['equal_var']})")
+              f"(diagnostic; the Welch form is always used)")
         print(f"  Group 0 mean   : {result['mean_group0']:.6f}  (n={result['n_group0']:,})")
         print(f"  Group 1 mean   : {result['mean_group1']:.6f}  (n={result['n_group1']:,})")
         print(f"  Difference     : {result['mean_diff']:.6f}")

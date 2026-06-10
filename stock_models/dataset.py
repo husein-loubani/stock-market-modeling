@@ -99,7 +99,7 @@ def audit_panel(panel: pd.DataFrame) -> pd.DataFrame:
 
 
 def extreme_days(panel: pd.DataFrame, n: int = 10) -> pd.DataFrame:
-    """Return the n most extreme single-day moves across the whole panel."""
+    """Return the n largest gains and the n largest drops (2n rows total)."""
     cols = ["date", "ticker", "close", "return"]
     worst = panel.nsmallest(n, "return")[cols].assign(direction="drop")
     best = panel.nlargest(n, "return")[cols].assign(direction="gain")
