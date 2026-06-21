@@ -130,20 +130,30 @@ def backtest(test: pd.DataFrame, score_col: str) -> pd.DataFrame:
 
 def backtest_summary(daily: pd.DataFrame) -> pd.DataFrame:
     """
-    Annualized return/volatility and total growth per strategy. The annualized
-    return is geometric (compounded from realized growth), which accounts for
-    volatility drag; an arithmetic-mean annualization would flatter the more
-    volatile strategies.
+    Risk and return per strategy. The annualized return is geometric (compounded
+    from realized growth), which accounts for volatility drag; an arithmetic-mean
+    annualization would flatter the more volatile strategies. The Sharpe ratio is
+    annualized and assumes a zero risk-free rate (a simplification, reasonable on
+    a daily gross series), and the max drawdown is the largest peak-to-trough fall
+    of the cumulative growth curve. The two together turn the headline return into
+    a risk-adjusted picture: a strategy that compounds fast but only by riding a
+    far more volatile, deeper-drawdown path is not strictly better.
     """
     rows = []
     for col in daily.columns:
         r = daily[col]
         growth = float((1 + r).prod())
+        ann_vol = r.std() * np.sqrt(252)
+        sharpe = (r.mean() * 252) / ann_vol if ann_vol > 0 else float("nan")
+        curve = (1 + r).cumprod()
+        max_drawdown = float((curve / curve.cummax() - 1).min())
         rows.append({
             "strategy": col,
             "mean_daily_%": round(r.mean() * 100, 4),
             "ann_return_%": round((growth ** (252 / len(r)) - 1) * 100, 2),
-            "ann_vol_%": round(r.std() * np.sqrt(252) * 100, 2),
+            "ann_vol_%": round(ann_vol * 100, 2),
+            "sharpe": round(sharpe, 2),
+            "max_drawdown_%": round(max_drawdown * 100, 2),
             "total_growth_x": round(growth, 3),
         })
     return pd.DataFrame(rows).set_index("strategy")

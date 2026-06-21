@@ -138,6 +138,19 @@ def cindex_per_ticker(models: dict, test_episodes: pd.DataFrame) -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
+def cindex_table(cindex_long: pd.DataFrame) -> pd.DataFrame:
+    """
+    Wide per-stock C-index (ticker rows, model columns) with the test event
+    count, the numeric companion to the heatmap so the per-stock values are
+    cross-checkable rather than only readable off a color scale. Sorted by
+    event count so the well-populated, more reliable stocks read first.
+    """
+    wide = cindex_long.pivot(index="ticker", columns="model", values="c_index")
+    wide.columns.name = None
+    wide["test_events"] = cindex_long.groupby("ticker")["events"].first()
+    return wide.sort_values("test_events", ascending=False)
+
+
 def pooled_cindex(models: dict, test_episodes: pd.DataFrame) -> pd.DataFrame:
     """Overall (all stocks pooled) concordance index per model."""
     from sksurv.metrics import concordance_index_censored

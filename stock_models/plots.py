@@ -161,23 +161,33 @@ def plot_decomposition(panel: pd.DataFrame, ticker: str) -> Figure:
     return fig
 
 
-def plot_acf_price_vs_return(panel: pd.DataFrame, ticker: str, lags: int = 40) -> Figure:
+def plot_acf_pacf(panel: pd.DataFrame, ticker: str, lags: int = 40) -> Figure:
     """
-    Autocorrelation of the price level vs the daily return for one stock.
-    Prices are extremely persistent (near 1 at every lag); returns show almost
-    none, which is why models predict returns rather than raw prices.
+    Box-Jenkins diagnostic panel for one stock: ACF (top row) and PACF (bottom
+    row) of the close price (left) and the daily log return (right). The price
+    is extremely persistent at every lag, while the return is close to white
+    noise, which is why models predict returns rather than raw prices. The
+    return PACF is the panel that justifies the AR order: any spike there is the
+    thin slice of next-day dependence ARIMA can actually use.
     """
-    from statsmodels.graphics.tsaplots import plot_acf
+    from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 
     g = panel[panel["ticker"] == ticker].sort_values("date")
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4))
-    plot_acf(g["close"].dropna(), lags=lags, ax=axes[0], color=PALETTE_PRIMARY)
-    axes[0].set_title(f"{ticker}: ACF of close price")
-    plot_acf(g["log_return"].dropna(), lags=lags, ax=axes[1], color=PALETTE_ACCENT)
-    axes[1].set_title(f"{ticker}: ACF of daily log return")
-    for ax in axes:
+    price = g["close"].dropna()
+    ret = g["log_return"].dropna()
+    fig, axes = plt.subplots(2, 2, figsize=(13, 8))
+
+    plot_acf(price, lags=lags, ax=axes[0, 0], color=PALETTE_PRIMARY)
+    axes[0, 0].set_title(f"{ticker}: ACF of close price")
+    plot_acf(ret, lags=lags, ax=axes[0, 1], color=PALETTE_ACCENT)
+    axes[0, 1].set_title(f"{ticker}: ACF of daily log return")
+    plot_pacf(price, lags=lags, ax=axes[1, 0], color=PALETTE_PRIMARY, method="ywm")
+    axes[1, 0].set_title(f"{ticker}: PACF of close price")
+    plot_pacf(ret, lags=lags, ax=axes[1, 1], color=PALETTE_ACCENT, method="ywm")
+    axes[1, 1].set_title(f"{ticker}: PACF of daily log return")
+    for ax in axes.ravel():
         ax.set_xlabel("Lag (days)")
-        ax.set_ylabel("Autocorrelation")
+        ax.set_ylabel("Correlation")
     fig.tight_layout()
     return fig
 
