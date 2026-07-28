@@ -1,6 +1,4 @@
 """
-survival.py
------------
 Task 2: time until the next 5%+ up-day, framed as survival analysis.
 
 One pooled model is fitted on episodes from every stock (ticker enters as a
@@ -16,7 +14,6 @@ import pandas as pd
 from stock_models.config import GBSA_PARAMS, RSF_PARAMS, TICKERS
 from stock_models.features import episodes_to_sksurv
 
-# ── Non-parametric exploration ───────────────────────────────────────────────
 
 def km_curves(episodes: pd.DataFrame) -> dict:
     """Fit one Kaplan-Meier curve per ticker on training episodes."""
@@ -81,8 +78,6 @@ def censoring_summary(episodes: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-# ── Models ───────────────────────────────────────────────────────────────────
-
 def fit_survival_models(train_episodes: pd.DataFrame) -> dict:
     """
     Fit the three pooled covariate models: Cox proportional hazards,
@@ -104,8 +99,6 @@ def fit_survival_models(train_episodes: pd.DataFrame) -> dict:
         model.fit(X_train, y_train)
     return models
 
-
-# ── Evaluation ───────────────────────────────────────────────────────────────
 
 def cindex_per_ticker(models: dict, test_episodes: pd.DataFrame) -> pd.DataFrame:
     """

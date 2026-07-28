@@ -1,6 +1,4 @@
 """
-features.py
------------
 Feature engineering for the three tasks.
 
 Everything here is computed from past information only (lags, rolling windows
@@ -37,8 +35,6 @@ FORECAST_FEATURES = (
 
 SURVIVAL_COVARIATES = ["vol_21", "mom_21", "dist_52w_high", "rsi_14", "volume_trend"]
 
-
-# ── Forecasting / ranking features ───────────────────────────────────────────
 
 def add_model_features(panel: pd.DataFrame) -> pd.DataFrame:
     """
@@ -90,8 +86,6 @@ def make_forecast_frames(
     test = df[df["date"] >= split].reset_index(drop=True)
     return train, test
 
-
-# ── Survival episodes ────────────────────────────────────────────────────────
 
 def _rsi(close: pd.Series, window: int = 14) -> pd.Series:
     """Classic RSI on closes; bounded 0-100, momentum-style covariate."""
@@ -189,8 +183,6 @@ def episodes_to_sksurv(episodes: pd.DataFrame):
     )
     return X, y
 
-
-# ── Ranking relevance ────────────────────────────────────────────────────────
 
 def add_ranking_relevance(frame: pd.DataFrame) -> pd.DataFrame:
     """

@@ -1,6 +1,4 @@
 """
-plots.py
---------
 All Matplotlib / Seaborn visualization functions.
 
 Design rules:
@@ -22,6 +20,7 @@ from matplotlib.figure import Figure
 
 from stock_models.config import (
     CMAP_DIV,
+    CMAP_SEQ,
     PALETTE_ACCENT,
     PALETTE_LIST,
     PALETTE_PRIMARY,
@@ -29,7 +28,6 @@ from stock_models.config import (
     TICKERS,
 )
 
-# ── Global style ──────────────────────────────────────────────────────────────
 
 def apply_global_style() -> None:
     """Apply project-wide Matplotlib/Seaborn styling. Call once at notebook start."""
@@ -53,8 +51,6 @@ def save_figure(fig: Figure, name: str, figures_dir) -> None:
     Path(figures_dir).mkdir(parents=True, exist_ok=True)
     fig.savefig(Path(figures_dir) / f"{name}.png", dpi=150, bbox_inches="tight")
 
-
-# ── EDA ───────────────────────────────────────────────────────────────────────
 
 def plot_normalized_prices(panel: pd.DataFrame) -> Figure:
     """
@@ -135,6 +131,44 @@ def plot_correlation_heatmap(panel: pd.DataFrame) -> Figure:
     return fig
 
 
+def plot_phik_heatmap(panel: pd.DataFrame) -> Figure:
+    """
+    Phi-k association of daily returns across the ten stocks.
+
+    Pearson measures linear co-movement only, and return relationships are not
+    linear: two stocks can be close to uncorrelated on ordinary days and fall
+    together in a sell-off, which is precisely the dependence that matters for
+    a portfolio. Phi-k bins each pair into a contingency table and derives the
+    association from chi-square, so it registers that tail behavior. It is
+    bounded to [0, 1] with no sign, so it answers "how strongly are these two
+    related" rather than "in which direction", and the gap against the Pearson
+    panel is the nonlinear share Pearson cannot see.
+    """
+    import phik  # noqa: F401  (registers the .phik_matrix DataFrame accessor)
+
+    wide = panel.pivot_table(index="date", columns="ticker", values="return")[TICKERS]
+    # Complete cases only, so every pair is measured over identical dates; the
+    # window therefore starts at the last IPO in the basket.
+    wide = wide.dropna()
+    corr = wide.phik_matrix(interval_cols=list(wide.columns))
+    mask = np.triu(np.ones_like(corr, dtype=bool), k=1)
+
+    fig, ax = plt.subplots(figsize=(9, 7))
+    sns.heatmap(
+        corr, mask=mask, annot=True, fmt=".2f",
+        cmap=CMAP_SEQ, vmin=0, vmax=1, ax=ax,
+        linewidths=0.6, linecolor="white",
+        annot_kws={"size": 9, "weight": "bold"},
+        cbar_kws={"shrink": 0.8, "label": "phi-k (0 = independent, 1 = fully dependent)"},
+    )
+    ax.set_title(
+        f"Phi-k association of daily returns  (n={len(wide):,} shared trading days)",
+        fontsize=12, pad=12,
+    )
+    fig.tight_layout()
+    return fig
+
+
 def plot_decomposition(panel: pd.DataFrame, ticker: str) -> Figure:
     """
     Seasonal decomposition of one stock's monthly average close (period=12).
@@ -191,8 +225,6 @@ def plot_acf_pacf(panel: pd.DataFrame, ticker: str, lags: int = 40) -> Figure:
     fig.tight_layout()
     return fig
 
-
-# ── Forecasting ───────────────────────────────────────────────────────────────
 
 def plot_forecast_metric(metrics: pd.DataFrame, metric: str = "mape_%") -> Figure:
     """
@@ -258,8 +290,6 @@ def plot_arima_intervals(interval_frame: pd.DataFrame, ticker: str) -> Figure:
     return fig
 
 
-# ── Survival ──────────────────────────────────────────────────────────────────
-
 def plot_km_curves(curves: dict) -> Figure:
     """Kaplan-Meier curves per stock: P(no 5%+ up-day yet) over trading days."""
     fig, ax = plt.subplots(figsize=(11, 6))
@@ -291,8 +321,6 @@ def plot_cindex_heatmap(cindex: pd.DataFrame) -> Figure:
     fig.tight_layout()
     return fig
 
-
-# ── Ranking ───────────────────────────────────────────────────────────────────
 
 def plot_ranking_metrics(metric_rows: dict[str, dict]) -> Figure:
     """

@@ -54,7 +54,7 @@ META starts 2012 and TSLA mid-2010 (IPO dates); the models pool by date, so uneq
 │       ├── forecasting.py         <- Naive/MA/SES/ARIMA + pooled LightGBM, walk-forward
 │       ├── survival.py            <- KM, log-rank, Cox, RSF, GBSA, C-index, Brier
 │       └── ranking.py             <- Pointwise + LambdaRank, NDCG/P@k/MRR, backtest
-├── Makefile, pyproject.toml, requirements.txt
+├── pyproject.toml                 <- Package metadata, dependencies, ruff config
 ```
 
 ---
@@ -66,7 +66,7 @@ META starts 2012 and TSLA mid-2010 (IPO dates); the models pool by date, so uneq
 | 1-2 | Setup, problem definition, ML formulation of the three tasks |
 | 3 | Data acquisition, audit, extreme-day anomaly check |
 | 4 | Chronological train/test split (why shuffling is forbidden) |
-| 5 | Time-series EDA: price paths, fat tails, volatility clustering, correlations, decomposition, ACF, ADF stationarity, SQL queries |
+| 5 | Time-series EDA: price paths, fat tails, volatility clustering, Pearson and phi-k association, decomposition, ACF/PACF, ADF stationarity, SQL queries |
 | 6 | Statistical inference: population, three hypotheses (paired t, Welch t, two-proportion z) with confidence intervals |
 | 7 | Task 1: baselines vs one pooled LightGBM, walk-forward, per-stock metrics, ARIMA prediction intervals |
 | 8 | Task 2: episodes and censoring, Kaplan-Meier, log-rank, Cox/RSF/GBSA, per-stock C-index, integrated Brier |
@@ -80,11 +80,12 @@ META starts 2012 and TSLA mid-2010 (IPO dates); the models pool by date, so uneq
 ```bash
 conda activate turing-college
 cd "Module 3/Sprint 3"
-pip install -e .
-pip install -r requirements.txt
+pip install -e .          # installs the package and every dependency
 
 jupyter lab notebooks/stock_market_modeling.ipynb
 ```
+
+Lint the package and the notebook with `ruff check .`.
 
 The notebook runs top to bottom. The first run downloads the data; later runs read the CSV cache, so no network is needed. Every stochastic step is seeded with `RANDOM_SEED = 42`.
 

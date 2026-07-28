@@ -1,6 +1,4 @@
 """
-ranking.py
-----------
 Task 3: rank the ten stocks each day by expected next-day gain.
 
 Each trading day is a ranking query and the stocks are its items, with graded
@@ -24,8 +22,6 @@ def _by_day(frame: pd.DataFrame) -> pd.DataFrame:
     """Sort rows so each day's stocks are contiguous (required for groups)."""
     return frame.sort_values(["date", "ticker"]).reset_index(drop=True)
 
-
-# ── Models ───────────────────────────────────────────────────────────────────
 
 def fit_pointwise(train: pd.DataFrame) -> lgb.LGBMRegressor:
     """
@@ -58,8 +54,6 @@ def score_frame(model, test: pd.DataFrame, name: str) -> pd.DataFrame:
     test[name] = model.predict(test[FORECAST_FEATURES])
     return test
 
-
-# ── Metrics ──────────────────────────────────────────────────────────────────
 
 def ranking_metrics(test: pd.DataFrame, score_col: str, k: int = NDCG_K) -> dict:
     """
@@ -105,8 +99,6 @@ def random_baseline_metrics(test: pd.DataFrame, k: int = NDCG_K, seed: int = 0) 
     out = ranking_metrics(shuffled, "random_score", k)
     return out
 
-
-# ── Business backtest ────────────────────────────────────────────────────────
 
 def backtest(test: pd.DataFrame, score_col: str) -> pd.DataFrame:
     """

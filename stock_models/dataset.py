@@ -1,6 +1,4 @@
 """
-dataset.py
-----------
 Download, cache, load, audit, and split the daily stock panel.
 
 Data flows: yfinance -> per-ticker CSVs in data/raw -> one long panel
@@ -16,7 +14,6 @@ import pandas as pd
 
 from stock_models.config import SPLIT_DATE, START_DATE, TICKERS
 
-# ── Download and cache ───────────────────────────────────────────────────────
 
 def download_data(raw_dir: str | Path, force: bool = False) -> None:
     """
@@ -67,8 +64,6 @@ def load_panel(raw_dir: str | Path) -> pd.DataFrame:
     return panel.reset_index(drop=True)
 
 
-# ── Auditing ──────────────────────────────────────────────────────────────────
-
 def audit_panel(panel: pd.DataFrame) -> pd.DataFrame:
     """
     Print a data-quality report and return a per-ticker summary: row counts,
@@ -107,8 +102,6 @@ def extreme_days(panel: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     out["return_%"] = (out["return"] * 100).round(2)
     return out.drop(columns="return").reset_index(drop=True)
 
-
-# ── Splitting ─────────────────────────────────────────────────────────────────
 
 def split_panel(panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """

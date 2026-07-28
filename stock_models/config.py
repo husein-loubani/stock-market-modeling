@@ -1,55 +1,45 @@
 """
-config.py
----------
 Global constants, tickers, date ranges, feature parameters, and palettes for
 the Stock Market Modeling project.
 
-All magic numbers and strings are centralized here so the notebook contains no
-hardcoded literals and changes propagate to every cell automatically.
+Every magic number and string lives here so the notebook carries no hardcoded
+literals and a change propagates to every cell at once.
 """
 
-# ── Reproducibility ──────────────────────────────────────────────────────────
 RANDOM_SEED = 42
 
-# ── Statistical significance threshold ───────────────────────────────────────
 ALPHA = 0.05
 CONFIDENCE_LEVEL = 0.95
 
-# ── Universe ─────────────────────────────────────────────────────────────────
 # The brief names the first five; the rest are large caps chosen to add
-# cross-sector contrast (JPM, V are financials, so the basket is not all tech).
+# cross-sector contrast (JPM and V are financials, so the basket is not all tech).
 TICKERS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "TSLA", "NFLX", "JPM", "V"]
 
-# ── Dates ────────────────────────────────────────────────────────────────────
 START_DATE = "2010-01-01"
 SPLIT_DATE = "2023-01-01"   # train < split, test >= split (chronological)
 
-# ── Survival event definition ────────────────────────────────────────────────
-EVENT_THRESHOLD = 0.05      # >= 5% simple daily gain
+EVENT_THRESHOLD = 0.05      # >= 5% simple daily gain defines the survival event
 EPISODE_SPACING = 5         # start a new survival episode every N trading days
 
-# ── Forecasting feature parameters ───────────────────────────────────────────
 RETURN_LAGS = [1, 2, 3, 5, 10]
 ROLLING_WINDOWS = [5, 21]
-VOL_WINDOW = 21             # rolling volatility window (one trading month)
+VOL_WINDOW = 21             # one trading month
 MOMENTUM_WINDOW = 21
 HIGH_LOOKBACK = 252         # one trading year, for distance-from-high
 
-# ── Ranking ──────────────────────────────────────────────────────────────────
 # Graded relevance for NDCG: within each day, the realized next-day return rank
-# maps to grades (best stock gets the highest grade).
+# maps to grades, so the best stock of the day carries the most weight.
 RELEVANCE_GRADES = {1: 4, 2: 3, 3: 2, 4: 1, 5: 1}   # ranks 6-10 get grade 0
 NDCG_K = 3
 
-# ── Color palette ───────────────────────────────────────────────────────────
 PALETTE_PRIMARY = "#4C72B0"
 PALETTE_ACCENT = "#DD8452"
 PALETTE_LIST = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3",
                 "#CCB974", "#64B5CD", "#8C8C8C", "#937860", "#DA8BC3"]
 TICKER_COLORS = dict(zip(TICKERS, PALETTE_LIST))
 CMAP_DIV = "RdBu_r"
+CMAP_SEQ = "Blues"          # phi-k is bounded to [0, 1], so it needs a sequential map
 
-# ── Model hyperparameters ────────────────────────────────────────────────────
 LGBM_FORECAST_PARAMS = {
     "n_estimators": 400,
     "learning_rate": 0.03,
@@ -93,3 +83,7 @@ GBSA_PARAMS = {
 # applied unchanged to every stock ("the same model for all stocks").
 ARIMA_REFERENCE_TICKER = "AAPL"
 ARIMA_GRID = [(p, 1, q) for p in range(3) for q in range(3)]
+
+# Ljung-Box horizons for the ARIMA residual check: roughly two trading weeks,
+# a month, and a quarter, so short and slow autocorrelation both get a look.
+LJUNG_BOX_LAGS = (10, 21, 63)

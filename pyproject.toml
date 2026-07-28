@@ -4,10 +4,34 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stock_models"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stock market modeling: forecasting, survival analysis, and ranking"
 requires-python = ">=3.10"
-dependencies = []
+# Single source of truth for the environment: `pip install -e .` installs the
+# package and everything it imports, so there is no second requirements file to
+# drift out of step with this one. Lower bounds are the versions the results
+# were produced with.
+dependencies = [
+    "pandas>=2.3.3",
+    "numpy>=2.2.6",
+    "scipy>=1.15.2",
+    "scikit-learn>=1.7.2",
+    "statsmodels>=0.14.6",
+    "lightgbm>=4.6.0",
+    "lifelines>=0.30.0",
+    "scikit-survival>=0.25.0",
+    "yfinance>=1.4.1",
+    "duckdb>=1.5.1",
+    "matplotlib>=3.10.7",
+    "seaborn>=0.13.2",
+    "phik>=0.12.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "jupyterlab>=4.0",
+    "ruff>=0.6",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -20,11 +44,3 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
 ignore = ["E501"]
-
-[tool.ruff.lint.per-file-ignores]
-# The exploratory notebook uses star imports for terse cells and runs a
-# sys.path bootstrap before the project imports; isort would reorder those
-# above the bootstrap and break them. These are notebook-layout idioms, not
-# defects, so they are silenced for .ipynb only. The package keeps the full
-# ruleset and passes clean.
-"*.ipynb" = ["E402", "F403", "F405", "I001"]
