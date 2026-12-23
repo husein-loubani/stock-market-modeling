@@ -1,0 +1,19 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # This project has no test suite, so the check is the linter over the package and the notebook.
+      # The version is pinned so a new Ruff release cannot fail a commit that changed nothing.
+      - run: uvx ruff@0.17.8 check .
